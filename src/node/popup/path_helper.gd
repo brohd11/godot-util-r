@@ -7,6 +7,10 @@ const UEngine = preload("uid://d3ly5y4q2tx57") #! resolve UtilR.UEngine
 
 const ICON_DEFAULT_SIZE = Vector2(16,16)
 
+## Cached UEngine.get_ui_scale(); -1 = not read yet. Reset on script reload, so a runtime change of
+## the util_r/runtime_ui_scale setting reaches popups only after a reload.
+static var _ui_scale := -1.0
+
 const ESCAPED_SLASH = "\\/"
 const _SLASH_STAND_IN = "\u0001"
 
@@ -191,7 +195,7 @@ static func _create_popup_item(_popup:PopupMenu, params:PopupMenuPathParams, tex
 				icon = _get_icon(icon)
 			icon = icon as Texture2D
 			
-			var scale:float = _get_editor_scale()
+			var scale:float = _get_ui_scale()
 			if icon.get_size() != ICON_DEFAULT_SIZE * scale:
 				#print("RESIZE")
 				var icon_size = 16 * scale
@@ -476,7 +480,7 @@ static func add_single_item(_popup:PopupMenu, popup_path:String, popup_data:Dict
 	return _parse_popup_menu_path(popup_params, id)
 
 static func set_popup_position(_popup:PopupMenu, offset:=Vector2i.ZERO):
-	offset = offset * _get_editor_scale()
+	offset = offset * _get_ui_scale()
 	var mouse = DisplayServer.mouse_get_position()
 	if _popup.is_inside_tree() and _popup.get_parent().get_window().gui_embed_subwindows:
 		mouse = Vector2i(_popup.get_parent().get_window().get_mouse_position())
@@ -488,11 +492,10 @@ static func _get_icon(icon_name:String, theme_type:String="EditorIcons"):
 		return null
 	return ei.get_editor_theme().get_icon(icon_name, theme_type)
 
-static func _get_editor_scale() -> float:
-	var ei = UEngine.get_editor_interface()
-	if not is_instance_valid(ei):
-		return 1.0
-	return ei.get_editor_scale()
+static func _get_ui_scale() -> float:
+	if _ui_scale < 0.0:
+		_ui_scale = UEngine.get_ui_scale()
+	return _ui_scale
 
 
 ### EXAMPLE
