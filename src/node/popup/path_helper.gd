@@ -7,9 +7,9 @@ const UEngine = preload("uid://d3ly5y4q2tx57") #! resolve UtilR.UEngine
 
 const ICON_DEFAULT_SIZE = Vector2(16,16)
 
-## Cached UEngine.get_ui_scale(); -1 = not read yet. Reset on script reload, so a runtime change of
-## the util_r/runtime_ui_scale setting reaches popups only after a reload.
-static var _ui_scale := -1.0
+## Cached UEngine.get_ui_scale(); 0 = not read yet. The float default, so it holds even when the
+## initializer is skipped on reload. A runtime change of util_r/runtime_ui_scale applies after a reload.
+static var _ui_scale := 0.0
 
 const ESCAPED_SLASH = "\\/"
 const _SLASH_STAND_IN = "\u0001"
@@ -493,7 +493,7 @@ static func _get_icon(icon_name:String, theme_type:String="EditorIcons"):
 	return ei.get_editor_theme().get_icon(icon_name, theme_type)
 
 static func _get_ui_scale() -> float:
-	if _ui_scale < 0.0:
+	if _ui_scale <= 0.0:
 		_ui_scale = UEngine.get_ui_scale()
 	return _ui_scale
 
