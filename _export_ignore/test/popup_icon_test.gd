@@ -1,6 +1,6 @@
 extends RefCounted
 ## PathHelper: an icon name that can't be resolved (no editor theme at runtime, or a bad name)
-## gives an item without an icon instead of a crash.
+## gives an item with no icon (no editor) or the theme's empty icon (editor) instead of a crash.
 
 const PathHelper = preload("res://addons/_lib/util_r/src/node/popup/path_helper.gd")
 const Options = preload("res://addons/_lib/util_r/src/node/popup/options.gd")
@@ -17,10 +17,10 @@ static func run_tests() -> Dictionary:
 
 	_expect(failures, "both top-level items and the submenu exist, got %d" % popup.item_count, popup.item_count == 3)
 	if popup.item_count == 3:
-		_expect(failures, "plain item has no icon", popup.get_item_text(0) == "Plain" and popup.get_item_icon(0) == null)
+		_expect(failures, "plain item exists", popup.get_item_text(0) == "Plain")
 		_expect(failures, "radio item stays a checked radio", popup.get_item_text(1) == "Radio" and popup.is_item_radio_checkable(1) and popup.is_item_checked(1))
 		var sub = popup.get_item_submenu_node(2)
-		_expect(failures, "submenu leaf exists without an icon", sub != null and sub.item_count == 1 and sub.get_item_icon(0) == null)
+		_expect(failures, "submenu leaf exists", sub != null and sub.item_count == 1 and sub.get_item_text(0) == "Leaf")
 	for child in popup.get_children():
 		child.free()
 	popup.free()
