@@ -190,11 +190,13 @@ static func _create_popup_item(_popup:PopupMenu, params:PopupMenuPathParams, tex
 			_popup.set_item_metadata(popup_index, {"description":tool_tip})
 			#_popup.set_item_tooltip(popup_index, tool_tip) # this doesn't seem to work
 	else:
+		# Resolved before the check: a name with no icon (no editor theme at runtime, or a bad
+		# name) gives null, and the item is added without one.
+		if icon is String:
+			icon = _get_icon(icon)
 		if icon:
-			if icon is String:
-				icon = _get_icon(icon)
 			icon = icon as Texture2D
-			
+
 			var scale:float = _get_ui_scale()
 			if icon.get_size() != ICON_DEFAULT_SIZE * scale:
 				#print("RESIZE")
